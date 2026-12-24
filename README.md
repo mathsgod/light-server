@@ -289,7 +289,7 @@ composer install
 ./vendor/bin/phpunit
 ```
 
-The test suite runs against **PHP 8.3, 8.4, and 8.5** via the GitHub Actions matrix in `.github/workflows/tests.yml`.
+The test suite runs against **PHP 8.3, 8.4, 8.5, and 8.6** via the GitHub Actions matrix in `.github/workflows/tests.yml`.
 
 ## License
 
