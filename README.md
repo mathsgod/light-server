@@ -16,7 +16,7 @@ A lightweight PHP 8.3+ web framework with file-based routing, PSR-7 support, and
 - 💉 **Automatic dependency injection** — method parameters resolved from a PSR-11 container
 - 🎯 **Attribute-based middleware** — attach PSR-15 middleware directly to handler methods via PHP attributes
 - 💪 **Global middleware** — pipe middleware at the server level
-- 🔒 **Built-in security headers** — optional `SecurityHeadersMiddleware`
+- 🔒 **Built-in security headers** — enabled by default and configurable per response
 
 ## Installation
 
@@ -201,7 +201,7 @@ Use `pipe()` to apply middleware to all routes:
 
 ```php
 $server = new Light\Server();
-$server->pipe(new Light\Server\SecurityHeadersMiddleware());
+$server->pipe(new Light\Server\CorsMiddleware(allowedOrigins: ['https://example.com']));
 $server->run();
 ```
 
@@ -266,19 +266,37 @@ All constructor parameters are optional:
 
 ### SecurityHeadersMiddleware
 
-Adds common security response headers:
+By default, `Light\Server` adds these headers to responses returned through the router. Headers already set by a page or middleware take precedence, regardless of capitalization.
 
-| Header | Value |
-|--------|-------|
+| Header | Default value |
+|--------|---------------|
 | `X-Content-Type-Options` | `nosniff` |
-| `X-Frame-Options` | `DENY` |
-| `X-XSS-Protection` | `1; mode=block` |
+| `X-Frame-Options` | `SAMEORIGIN` |
+| `X-XSS-Protection` | `0` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
-| `Content-Security-Policy` | `default-src 'self'` |
+
+Disable automatic headers if another layer manages them.
+
+```php
+$server = new Light\Server(securityHeaders: false);
+```
+
+Content Security Policy (CSP) and HTTP Strict Transport Security (HSTS) are opt-in. Explicitly registering the middleware without arguments retains the stricter `X-Frame-Options: DENY` and `Content-Security-Policy: default-src 'self'` policies.
 
 ```php
 $server = new Light\Server();
 $server->pipe(new Light\Server\SecurityHeadersMiddleware());
+$server->run();
+```
+
+To set your own policy, pass a header array instead. The server still fills in missing defaults unless disabled. Only enable HSTS on sites that support HTTPS throughout.
+
+```php
+$server = new Light\Server();
+$server->pipe(new Light\Server\SecurityHeadersMiddleware([
+    'Content-Security-Policy' => "default-src 'self'; frame-ancestors 'none'",
+    'Strict-Transport-Security' => 'max-age=31536000',
+]));
 $server->run();
 ```
 

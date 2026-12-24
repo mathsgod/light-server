@@ -6,9 +6,11 @@ use Laminas\Diactoros\ServerRequestFactory;
 use Laminas\HttpHandlerRunner\Emitter\SapiEmitter;
 use Laminas\HttpHandlerRunner\RequestHandlerRunnerInterface;
 use League\Route\Router;
+use Light\Server\SecurityHeadersMiddleware;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
+
 class Server implements RequestHandlerRunnerInterface
 {
     private const HTTP_METHODS = ["GET", "HEAD", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"];
@@ -19,7 +21,7 @@ class Server implements RequestHandlerRunnerInterface
     /** @var array<string, string> canonical route path => source page file */
     private array $routeFiles = [];
 
-    public function __construct(?ContainerInterface $container = null)
+    public function __construct(?ContainerInterface $container = null, bool $securityHeaders = true)
     {
         $this->container = $container;
 
@@ -29,6 +31,9 @@ class Server implements RequestHandlerRunnerInterface
         $root = $this->getRootPath();
         $base = $this->getBasePath();
         $router = new Router();
+        if ($securityHeaders) {
+            $router->middleware(SecurityHeadersMiddleware::serverDefaults());
+        }
 
         $router->addPatternMatcher("any", ".+");
         $page_path = $this->getPagesPath($root);
