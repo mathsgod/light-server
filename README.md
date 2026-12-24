@@ -2,11 +2,11 @@
 
 [![Tests](https://github.com/mathsgod/light-server/actions/workflows/tests.yml/badge.svg)](https://github.com/mathsgod/light-server/actions/workflows/tests.yml)
 
-A lightweight PHP 8.1+ web framework with file-based routing, PSR-7 support, and automatic dependency injection.
+A lightweight PHP 8.3+ web framework with file-based routing, PSR-7 support, and automatic dependency injection.
 
 ## Requirements
 
-- PHP 8.1+
+- PHP 8.3+
 
 ## Features
 
@@ -289,7 +289,7 @@ composer install
 ./vendor/bin/phpunit
 ```
 
-The test suite runs against **PHP 8.1, 8.2, 8.3, 8.4, and 8.5** via the GitHub Actions matrix in `.github/workflows/tests.yml`.
+The test suite runs against **PHP 8.3, 8.4, and 8.5** via the GitHub Actions matrix in `.github/workflows/tests.yml`.
 
 ## License
 
